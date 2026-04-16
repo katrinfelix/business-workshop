@@ -1,0 +1,2381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Бизнес-калькулятор — Воркшоп</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg-page: #F8F8F7;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F5F5F4;
+  --bg-inset: #EFEFEE;
+  --text-primary: #111110;
+  --text-secondary: #5C5C5B;
+  --text-muted: #A3A3A2;
+  --border: #E4E4E3;
+  --border-strong: #C8C8C7;
+  --border-focus: #111110;
+  --good-bg: #F0FDF4; --good-border: #86EFAC; --good-text: #15803D; --good-dot: #16A34A;
+  --warn-bg: #FEFCE8; --warn-border: #FDE047; --warn-text: #A16207; --warn-dot: #CA8A04;
+  --bad-bg: #FFF1F2;  --bad-border: #FDA4AF;  --bad-text: #BE123C;  --bad-dot: #E11D48;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --r: 5px;
+  --trans: 150ms ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  min-height: 100vh;
+}
+
+/* ─── PROGRESS BAR ─────────────────────────────── */
+.progress-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+}
+
+.progress-inner {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+}
+
+.progress-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+  padding-right: 24px;
+  border-right: 1px solid var(--border);
+  min-width: 200px;
+  flex-shrink: 0;
+}
+
+.progress-meta-student {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.progress-meta-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
+.progress-steps {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  padding: 10px 0 10px 24px;
+  gap: 6px;
+}
+
+.progress-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: var(--r);
+  transition: background var(--trans);
+  white-space: nowrap;
+}
+
+.progress-step:hover { background: var(--bg-elevated); }
+
+.progress-step-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  flex-shrink: 0;
+  transition: all var(--trans);
+}
+
+.progress-step.done .progress-step-dot {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: white;
+}
+
+.progress-step.active .progress-step-dot {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: white;
+  box-shadow: 0 0 0 3px rgba(0,0,0,0.1);
+}
+
+.progress-step-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.progress-step.active .progress-step-label {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.progress-step.done .progress-step-label { color: var(--text-secondary); }
+
+.progress-connector {
+  width: 16px;
+  height: 1px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* ─── TIMER ─────────────────────────────────────── */
+.timer-bar {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 0;
+}
+.timer-inner {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.timer-display {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+.timer-display.warn { color: var(--warn-dot); }
+.timer-display.urgent { color: var(--bad-dot); }
+.timer-controls { display: flex; gap: 8px; align-items: center; }
+.timer-step-info {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.timer-step-info strong { font-family: var(--font-mono); }
+.btn-timer {
+  padding: 3px 10px;
+  border-radius: var(--r);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--trans);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
+.btn-timer:hover { background: var(--bg-inset); }
+
+/* ─── LAYOUT ─────────────────────────────────────── */
+.container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+.step { display: none; }
+.step.active { display: block; }
+
+/* ─── STEP HEADER ──────────────────────────────── */
+.step-header {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+.step-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.step-num {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.step-badge-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.step-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+}
+.step-desc {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 560px;
+}
+
+/* ─── TASK BOX ─────────────────────────────────── */
+.task-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 20px;
+  margin-bottom: 28px;
+}
+.task-box-title {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.task-box-text {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.task-box-text strong { color: var(--text-primary); font-weight: 500; }
+
+/* ─── SECTIONS & CARDS ─────────────────────────── */
+.section {
+  margin-bottom: 32px;
+}
+.section-title {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px 24px;
+}
+.card + .card { margin-top: 10px; }
+.card-inset {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 20px;
+}
+
+/* ─── FORM FIELDS ─────────────────────────────── */
+.field { margin-bottom: 16px; }
+.field:last-child { margin-bottom: 0; }
+
+.label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-bottom: 5px;
+}
+.label-hint {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  margin-left: 6px;
+}
+
+.input, .textarea, .select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  background: var(--bg-surface);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  transition: border-color var(--trans), box-shadow var(--trans);
+  outline: none;
+  -webkit-appearance: none;
+}
+.input:focus, .textarea:focus, .select:focus {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(17,17,16,0.08);
+}
+.input::placeholder, .textarea::placeholder { color: var(--text-muted); }
+
+.input-mono {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.55;
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-prefix, .input-suffix {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.input-prefix { left: 12px; }
+.input-suffix { right: 12px; }
+.input-wrap .input.has-prefix { padding-left: 26px; }
+.input-wrap .input.has-suffix { padding-right: 26px; }
+
+.field-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+  line-height: 1.4;
+}
+.field-hint a { color: var(--text-secondary); }
+
+.field-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.field-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+/* ─── METRIC DISPLAY ────────────────────────────── */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.metric-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 18px;
+}
+.metric-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.metric-value {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.metric-value.good { color: var(--good-dot); }
+.metric-value.warn { color: var(--warn-dot); }
+.metric-value.bad  { color: var(--bad-dot); }
+.metric-unit {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+.metric-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+.metric-status.good { background: var(--good-bg); color: var(--good-text); }
+.metric-status.warn { background: var(--warn-bg); color: var(--warn-text); }
+.metric-status.bad  { background: var(--bad-bg);  color: var(--bad-text); }
+
+/* ─── FORMULA DISPLAY ──────────────────────────── */
+.formula-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px 18px;
+  margin: 12px 0;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+.formula-box .fvar {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+  padding: 1px 6px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.formula-box .fresult {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* ─── TABLE ─────────────────────────────────────── */
+.table-wrap { overflow-x: auto; margin-bottom: 16px; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+thead th {
+  padding: 8px 12px;
+  text-align: left;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+tbody td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody td .input {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 5px 8px;
+}
+tbody td .input:hover { border-color: var(--border); background: var(--bg-surface); }
+tbody td .input:focus { border-color: var(--border-focus); background: var(--bg-surface); }
+
+/* ─── BUSINESS MODEL SELECTOR ───────────────────── */
+.bm-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.bm-option {
+  border: 1.5px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 10px;
+  cursor: pointer;
+  transition: all var(--trans);
+  text-align: center;
+  background: var(--bg-surface);
+}
+.bm-option:hover { border-color: var(--border-strong); background: var(--bg-elevated); }
+.bm-option.selected {
+  border-color: var(--text-primary);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 3px rgba(17,17,16,0.06);
+}
+.bm-option-name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+.bm-option-desc {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+/* ─── LTV MODE TOGGLE ───────────────────────────── */
+.toggle-group {
+  display: inline-flex;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.toggle-btn {
+  padding: 7px 16px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: none;
+  cursor: pointer;
+  transition: all var(--trans);
+  font-family: var(--font-body);
+}
+.toggle-btn + .toggle-btn { border-left: 1px solid var(--border-strong); }
+.toggle-btn.active {
+  background: var(--text-primary);
+  color: white;
+}
+
+/* ─── SCORING SLIDERS ───────────────────────────── */
+.score-item {
+  display: grid;
+  grid-template-columns: 1fr auto 200px auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.score-item:last-child { border-bottom: none; }
+.score-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.score-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+  margin-top: 2px;
+}
+.score-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border-strong);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+.score-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1.5px var(--text-primary);
+  transition: all var(--trans);
+}
+.score-slider:hover::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+.score-value {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  text-align: right;
+  min-width: 36px;
+}
+.score-range-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.score-range-label {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ─── VERDICT CARD ──────────────────────────────── */
+.verdict-card {
+  border-radius: var(--r);
+  padding: 32px;
+  text-align: center;
+  margin: 24px 0;
+}
+.verdict-card.strong { background: var(--good-bg); border: 1px solid var(--good-border); }
+.verdict-card.moderate { background: var(--warn-bg); border: 1px solid var(--warn-border); }
+.verdict-card.risky { background: var(--bad-bg); border: 1px solid var(--bad-border); }
+
+.verdict-score {
+  font-family: var(--font-mono);
+  font-size: 4rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  margin-bottom: 8px;
+}
+.verdict-card.strong  .verdict-score { color: var(--good-text); }
+.verdict-card.moderate .verdict-score { color: var(--warn-text); }
+.verdict-card.risky   .verdict-score { color: var(--bad-text); }
+
+.verdict-label {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+}
+.verdict-sub { font-size: 0.9375rem; color: var(--text-secondary); max-width: 460px; margin: 0 auto; }
+
+/* ─── NAV BUTTONS ───────────────────────────────── */
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 32px;
+  margin-top: 32px;
+  border-top: 1px solid var(--border);
+}
+.btn-primary {
+  padding: 10px 24px;
+  background: var(--text-primary);
+  color: white;
+  border: 1px solid var(--text-primary);
+  border-radius: var(--r);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--trans);
+}
+.btn-primary:hover { background: #333; }
+.btn-secondary {
+  padding: 10px 20px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: all var(--trans);
+}
+.btn-secondary:hover { background: var(--bg-elevated); color: var(--text-primary); }
+
+.btn-new-student {
+  padding: 12px 28px;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--r);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--trans);
+}
+.btn-new-student:hover { background: var(--bg-inset); }
+
+/* ─── DIVIDER ───────────────────────────────────── */
+.divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+/* ─── RESULTS SUMMARY ───────────────────────────── */
+.result-section-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9375rem;
+}
+.result-row:last-child { border-bottom: none; }
+.result-row-key { color: var(--text-secondary); }
+.result-row-value {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+/* ─── LEAN CANVAS ───────────────────────────────── */
+.lean-canvas {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: auto auto;
+  gap: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r);
+  overflow: hidden;
+  font-size: 0.8125rem;
+}
+.lc-cell {
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  min-height: 100px;
+}
+.lc-cell-title {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.lc-cell textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  line-height: 1.4;
+  resize: none;
+  min-height: 70px;
+  padding: 0;
+}
+
+/* ─── STEP 5 CALC LAYOUT ────────────────────────── */
+.calc-layout {
+  display: grid;
+  grid-template-columns: 1fr 280px;
+  gap: 20px;
+  align-items: start;
+}
+.calc-sidebar {
+  position: sticky;
+  top: 140px;
+}
+
+/* ─── SCENARIOS TABLE ───────────────────────────── */
+.scenarios-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+.scenario-card {
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.scenario-header {
+  padding: 8px 14px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.scenario-body { padding: 12px 14px; }
+.scenario-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  padding: 3px 0;
+}
+.scenario-row .val {
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.scenario-row .val.profit { color: var(--good-dot); }
+.scenario-row .val.loss   { color: var(--bad-dot); }
+
+/* ─── AUTO SCORE ROWS ───────────────────────────── */
+.auto-score-row {
+  display: grid;
+  grid-template-columns: 200px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.auto-score-row:last-child { border-bottom: none; }
+.auto-score-name { font-size: 0.875rem; font-weight: 500; color: var(--text-primary); }
+.auto-score-from { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+.auto-score-line { height: 1px; background: var(--border); }
+.auto-score-num  { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 600; text-align: right; line-height: 1; }
+.auto-score-denom { font-size: 0.6875rem; color: var(--text-muted); text-align: right; }
+
+/* ─── SCORE Q BUTTONS ────────────────────────────── */
+.score-q-card { margin-bottom: 10px; }
+.score-q-title { font-size: 0.9375rem; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; }
+.score-q-sub { font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 12px; }
+.score-q-options { display: flex; flex-direction: column; gap: 6px; }
+.score-q-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--r);
+  background: var(--bg-surface);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: left;
+  transition: all var(--trans);
+}
+.score-q-btn:hover { background: var(--bg-elevated); color: var(--text-primary); border-color: var(--border-focus); }
+.score-q-btn.selected {
+  border-color: var(--text-primary);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.score-q-badge {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  min-width: 24px;
+  text-align: right;
+}
+.score-q-btn.selected .score-q-badge { color: var(--text-primary); }
+
+/* ─── PRINT ─────────────────────────────────────── */
+@media print {
+  .progress-bar, .timer-bar, .nav-row, .task-box, .btn-primary, .btn-secondary, .btn-new-student, .no-print { display: none !important; }
+  .step { display: block !important; }
+  .card { break-inside: avoid; }
+  body { background: white; }
+}
+
+/* ─── SCROLLBAR ─────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- PROGRESS BAR -->
+<div class="progress-bar">
+  <div class="progress-inner">
+    <div class="progress-meta">
+      <div>
+        <div class="progress-meta-student">Студент</div>
+        <div class="progress-meta-name" id="meta-student-name">—</div>
+      </div>
+    </div>
+    <div class="progress-steps" id="progress-steps">
+      <!-- generated by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- TIMER BAR -->
+<div class="timer-bar">
+  <div class="timer-inner">
+    <div style="display:flex;align-items:center;gap:20px;">
+      <div class="timer-display" id="timer-display">45:00</div>
+      <div class="timer-step-info" id="timer-step-info">
+        Шаг 1 · рекомендовано <strong>5 мин</strong>
+      </div>
+    </div>
+    <div class="timer-controls">
+      <button class="btn-timer" onclick="toggleTimer()">▶ Старт</button>
+      <button class="btn-timer" onclick="resetTimer()">↺ Сброс</button>
+      <button class="btn-timer" onclick="toggleClass()">Следующий студент: <span id="student-count">1/2</span></button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- STEP 1: ИДЕЯ                                   -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="step active" id="step-0">
+  <div class="step-header">
+    <div class="step-eyebrow">
+      <span class="step-num">Шаг 01 / 08</span>
+      <span class="step-badge"><span class="step-badge-dot"></span> 5 минут</span>
+    </div>
+    <h1 class="step-title">Идея и питч</h1>
+    <p class="step-desc">Студент описывает идею в двух предложениях. Группа слушает, не перебивает. Ведущий записывает.</p>
+  </div>
+
+  <div class="task-box">
+    <div class="task-box-title">Задание для группы</div>
+    <div class="task-box-text">Пока студент рассказывает — запишите <strong>один главный вопрос</strong>, который возник у вас. После питча задаёте по одному вопросу.</div>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label class="label">Имя студента</label>
+      <input type="text" class="input" id="s-name" placeholder="Иван Иванов" oninput="updateMeta()">
+    </div>
+    <div class="field">
+      <label class="label">Название идеи <span class="label-hint">рабочее</span></label>
+      <input type="text" class="input" id="s-idea-name" placeholder="Например: СервисДоставки, AIРедактор, ФинансыДляФрилансеров">
+    </div>
+    <div class="field">
+      <label class="label">Описание <span class="label-hint">2-3 предложения</span></label>
+      <textarea class="textarea" id="s-idea-desc" placeholder="Что это? Для кого? Какую проблему решает?"></textarea>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px;">
+    <div class="section-title">Формула питча</div>
+    <div class="formula-box" style="font-family:var(--font-body); font-size:0.9375rem;">
+      Мой продукт помогает&nbsp;
+      <span class="fvar"><input type="text" id="pitch-who" placeholder="кому" style="border:none;outline:none;font-family:var(--font-body);font-size:0.9375rem;width:120px;background:transparent;color:var(--text-primary);font-weight:500;"></span>
+      &nbsp;сделать&nbsp;
+      <span class="fvar"><input type="text" id="pitch-what" placeholder="что" style="border:none;outline:none;font-family:var(--font-body);font-size:0.9375rem;width:120px;background:transparent;color:var(--text-primary);font-weight:500;"></span>
+      &nbsp;без&nbsp;
+      <span class="fvar"><input type="text" id="pitch-without" placeholder="боли" style="border:none;outline:none;font-family:var(--font-body);font-size:0.9375rem;width:120px;background:transparent;color:var(--text-primary);font-weight:500;"></span>
+    </div>
+    <div class="field-hint">Если не укладывается в формулу — идея ещё не сформулирована. Это нормально, продолжаем.</div>
+  </div>
+
+  <div class="nav-row">
+    <div></div>
+    <button class="btn-primary" onclick="goTo(1)">Следующий шаг →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- STEP 2: КЛИЕНТ И РЫНОК                        -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="step" id="step-1">
+  <div class="step-header">
+    <div class="step-eyebrow">
+      <span class="step-num">Шаг 02 / 08</span>
+      <span class="step-badge"><span class="step-badge-dot"></span> 12 минут</span>
+    </div>
+    <h1 class="step-title">Клиент и рынок</h1>
+    <p class="step-desc">Описываем одного конкретного клиента и считаем TAM → SAM → SOM. Группа гуглит цифры.</p>
+  </div>
+
+  <div class="task-box">
+    <div class="task-box-title">Задание для группы — 8 минут</div>
+    <div class="task-box-text">
+      Найдите в интернете: <strong>сколько таких людей в России</strong> и <strong>сколько они тратят на похожие решения в год</strong>.<br>
+      Источники: Statista, РБК Research, ТАСС, отраслевые ассоциации, hh.ru (количество вакансий как прокси).
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Портрет клиента (ICP)</div>
+    <div class="card">
+      <div class="field-row-2">
+        <div class="field">
+          <label class="label">Кто это</label>
+          <input type="text" class="input" id="s-icp-who" placeholder="Бухгалтер малого бизнеса, 30-45 лет">
+        </div>
+        <div class="field">
+          <label class="label">Ситуация</label>
+          <input type="text" class="input" id="s-icp-situation" placeholder="Ежеквартальная отчётность, нет бухгалтерского ПО">
+        </div>
+      </div>
+      <div class="field">
+        <label class="label">Что делает сейчас <span class="label-hint">вместо вашего продукта</span></label>
+        <input type="text" class="input" id="s-current-solution" placeholder="Вручную в Excel + нанимает специалиста раз в квартал">
+      </div>
+      <div class="field-row-2">
+        <div class="field">
+          <label class="label">Стоимость текущего решения</label>
+          <div class="input-wrap">
+            <span class="input-suffix">₽/год</span>
+            <input type="number" class="input input-mono has-suffix" id="s-current-cost" placeholder="24000" oninput="calc()">
+          </div>
+          <div class="field-hint">Деньгами + время (часы × ставку)</div>
+        </div>
+        <div class="field">
+          <label class="label">Частота боли</label>
+          <select class="select" id="s-pain-freq">
+            <option value="">Выбрать</option>
+            <option value="daily">Каждый день</option>
+            <option value="weekly">Раз в неделю</option>
+            <option value="monthly">Раз в месяц</option>
+            <option value="quarterly">Раз в квартал</option>
+            <option value="yearly">Раз в год</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">TAM → SAM → SOM</div>
+    <div class="card">
+      <div class="field-row-2">
+        <div class="field">
+          <label class="label">Таких клиентов в России <span class="label-hint">нашла группа</span></label>
+          <div class="input-wrap">
+            <input type="number" class="input input-mono" id="s-tam-clients" placeholder="500000" oninput="calc()">
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">Средний чек / год <span class="label-hint">сколько готовы платить</span></label>
+          <div class="input-wrap">
+            <span class="input-suffix">₽</span>
+            <input type="number" class="input input-mono has-suffix" id="s-tam-price" placeholder="12000" oninput="calc()">
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="field-row-3">
+        <div class="field">
+          <label class="label">SAM — доступный рынок</label>
+          <div class="input-wrap">
+            <span class="input-suffix">%</span>
+            <input type="number" class="input input-mono has-suffix" id="s-sam-pct" placeholder="20" oninput="calc()" min="0" max="100">
+          </div>
+          <div class="field-hint">% от TAM, которых реально достичь вашим каналом</div>
+        </div>
+        <div class="field">
+          <label class="label">SOM — цель на 2 года</label>
+          <div class="input-wrap">
+            <span class="input-suffix">%</span>
+            <input type="number" class="input input-mono has-suffix" id="s-som-pct" placeholder="3" oninput="calc()" min="0" max="100">
+          </div>
+          <div class="field-hint">% от SAM, который заберёте. Честно — обычно 1–5%</div>
+        </div>
+        <div></div>
+      </div>
+    </div>
+
+    <div class="metrics-grid" style="margin-top:12px;">
+      <div class="metric-card">
+        <div class="metric-label">TAM</div>
+        <div class="metric-value" id="m-tam">—</div>
+        <div class="metric-unit">весь рынок</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">SAM</div>
+        <div class="metric-value" id="m-sam">—</div>
+        <div class="metric-unit">достижимый</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">SOM</div>
+        <div class="metric-value" id="m-som">—</div>
+        <div class="metric-unit">ваша цель</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-secondary" onclick="goTo(0)">← Назад</button>
+    <button class="btn-primary" onclick="goTo(2)">Следующий шаг →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- STEP 3: КОНКУРЕНТЫ                            -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="step" id="step-2">
+  <div class="step-header">
+    <div class="step-eyebrow">
+      <span class="step-num">Шаг 03 / 08</span>
+      <span class="step-badge"><span class="step-badge-dot"></span> 8 минут</span>
+    </div>
+    <h1 class="step-title">Конкуренты</h1>
+    <p class="step-desc">Минимум 3 конкурента с реальными ценами. «Конкурентов нет» — признак нераскопанного рынка.</p>
+  </div>
+
+  <div class="task-box">
+    <div class="task-box-title">Задание для группы — 5 минут</div>
+    <div class="task-box-text">Найдите реальные цены конкурентов. Зайдите на их сайты, посмотрите тарифы. <strong>Запишите в таблицу</strong>. Кто нашёл — называет вслух.</div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:30%">Конкурент / альтернатива</th>
+            <th style="width:20%">Цена (₽/мес или разово)</th>
+            <th style="width:50%">Чем мы лучше / в чём отличие</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="text" class="input" id="comp-1-name" placeholder="Название"></td>
+            <td><input type="text" class="input input-mono" id="comp-1-price" placeholder="990₽/мес"></td>
+            <td><input type="text" class="input" id="comp-1-adv" placeholder="В чём ваше преимущество?"></td>
+          </tr>
+          <tr>
+            <td><input type="text" class="input" id="comp-2-name" placeholder="Название"></td>
+            <td><input type="text" class="input input-mono" id="comp-2-price" placeholder="Бесплатно + 2000₽ за Pro"></td>
+            <td><input type="text" class="input" id="comp-2-adv" placeholder="В чём ваше преимущество?"></td>
+          </tr>
+          <tr>
+            <td><input type="text" class="input" id="comp-3-name" placeholder="Название"></td>
+            <td><input type="text" class="input input-mono" id="comp-3-price" placeholder="Excel + время"></td>
+            <td><input type="text" class="input" id="comp-3-adv" placeholder="В чём ваше преимущество?"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="field" style="margin-top:12px;">
+      <label class="label">Почему клиент выберет вас, а не вернётся к конкуренту через месяц</label>
+      <textarea class="textarea" id="s-why-us" placeholder="Что удерживает? Что сложно скопировать?"></textarea>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-secondary" onclick="goTo(1)">← Назад</button>
+    <button class="btn-primary" onclick="goTo(3)">Следующий шаг →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- STEP 4: БИЗНЕС-МОДЕЛЬ                         -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="step" id="step-3">
+  <div class="step-header">
+    <div class="step-eyebrow">
+      <span class="step-num">Шаг 04 / 08</span>
+      <span class="step-badge"><span class="step-badge-dot"></span> 7 минут</span>
+    </div>
+    <h1 class="step-title">Бизнес-модель</h1>
+    <p class="step-desc">Как именно зарабатываем? Выберите тип модели и задайте ценообразование.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Тип бизнес-модели</div>
+    <div class="bm-grid">
+      <div class="bm-option" onclick="selectBM(this,'saas')">
+        <div class="bm-option-name">SaaS</div>
+        <div class="bm-option-desc">Подписка на ПО. Ежемесячно / ежегодно</div>
+      </div>
+      <div class="bm-option" onclick="selectBM(this,'marketplace')">
+        <div class="bm-option-name">Маркетплейс</div>
+        <div class="bm-option-desc">Комиссия с транзакций между сторонами</div>
+      </div>
+      <div class="bm-option" onclick="selectBM(this,'service')">
+        <div class="bm-option-name">Услуга</div>
+        <div class="bm-option-desc">Оплата за выполненную работу (проекты, часы)</div>
+      </div>
+      <div class="bm-option" onclick="selectBM(this,'product')">
+        <div class="bm-option-name">Продукт</div>
+        <div class="bm-option-desc">Разовая продажа физического / цифрового продукта</div>
+      </div>
+      <div class="bm-option" onclick="selectBM(this,'freemium')">
+        <div class="bm-option-name">Freemium</div>
+        <div class="bm-option-desc">Бесплатная база + платные фичи/лимиты</div>
+      </div>
+      <div class="bm-option" onclick="selectBM(this,'agency')">
+        <div class="bm-option-name">Агентство</div>
+        <div class="bm-option-desc">Ретейнер или проектная стоимость, B2B</div>
+      </div>
+      <div class="bm-option" onclick="selectBM(this,'ecom')">
+        <div class="bm-option-name">E-commerce</div>
+        <div class="bm-option-desc">Продажа товаров онлайн с маржой</div>
+      </div>
+      <div class="bm-option" onclick="selectBM(this,'hybrid')">
+        <div class="bm-option-name">Гибрид</div>
+        <div class="bm-option-desc">Несколько потоков дохода одновременно</div>
+      </div>
+    </div>
+    <input type="hidden" id="s-bm-type" value="">
+  </div>
+
+  <div class="section">
+    <div class="section-title">Ценообразование</div>
+    <div class="card">
+      <div class="field-row-3">
+        <div class="field">
+          <label class="label">Цена / средний чек</label>
+          <div class="input-wrap">
+            <span class="input-suffix">₽</span>
+            <input type="number" class="input input-mono has-suffix" id="s-price" placeholder="1990" oninput="calc()">
+          </div>
+          <div class="field-hint">Месячная подписка, разовый платёж или средний заказ</div>
+        </div>
+        <div class="field">
+          <label class="label">Себестоимость единицы (COGS)</label>
+          <div class="input-wrap">
+            <span class="input-suffix">₽</span>
+            <input type="number" class="input input-mono has-suffix" id="s-cogs" placeholder="300" oninput="calc()">
+          </div>
+          <div class="field-hint">Хостинг, материалы, доставка, лицензии на 1 клиента</div>
+        </div>
+        <div class="field">
+          <label class="label">Gross Margin</label>
+          <div class="metric-card" style="margin-top:4px;padding:10px 14px;">
+            <div class="metric-value" id="m-gm">—</div>
+            <div class="metric-unit">валовая маржа</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-secondary" onclick="goTo(2)">← Назад</button>
+    <button class="btn-primary" onclick="goTo(4)">Следующий шаг →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- STEP 5: ЮНИТ-ЭКОНОМИКА                        -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="step" id="step-4">
+  <div class="step-header">
+    <div class="step-eyebrow">
+      <span class="step-num">Шаг 05 / 08</span>
+      <span class="step-badge"><span class="step-badge-dot" style="background:var(--warn-dot)"></span> 15 минут · ключевой</span>
+    </div>
+    <h1 class="step-title">Юнит-экономика</h1>
+    <p class="step-desc">Здесь большинство бизнесов умирают — не из-за плохой идеи, а из-за математики. Считаем CAC, LTV и их соотношение.</p>
+  </div>
+
+  <div class="task-box">
+    <div class="task-box-title">Задание для группы — 10 минут</div>
+    <div class="task-box-text">
+      Найдите: <strong>сколько стоит реклама в нише</strong> (Яндекс.Директ, VK Ads — примерная ставка за клик).
+      Посчитайте конверсию из клика в клиента (обычно 1–5% для холодного трафика).
+      Помогите студенту оценить его <strong>реальный CAC</strong>.
+    </div>
+  </div>
+
+  <div class="calc-layout">
+    <div>
+      <!-- CAC -->
+      <div class="section">
+        <div class="section-title">CAC — стоимость привлечения клиента</div>
+        <div class="card">
+          <div class="formula-box">
+            CAC = ( <span class="fvar">реклама</span> + <span class="fvar">продажи</span> + <span class="fvar">время</span> ) ÷ <span class="fvar">новые клиенты</span>
+          </div>
+          <div class="field-row-2">
+            <div class="field">
+              <label class="label">Расходы на рекламу в месяц</label>
+              <div class="input-wrap">
+                <span class="input-suffix">₽</span>
+                <input type="number" class="input input-mono has-suffix" id="s-ad-spend" placeholder="15000" oninput="calc()">
+              </div>
+            </div>
+            <div class="field">
+              <label class="label">Зарплата / расходы на продажи в месяц</label>
+              <div class="input-wrap">
+                <span class="input-suffix">₽</span>
+                <input type="number" class="input input-mono has-suffix" id="s-sales-cost" placeholder="20000" oninput="calc()">
+              </div>
+              <div class="field-hint">Ваши часы × ставка + менеджер по продажам</div>
+            </div>
+          </div>
+          <div class="field-row-2">
+            <div class="field">
+              <label class="label">Новых клиентов в месяц</label>
+              <input type="number" class="input input-mono" id="s-new-customers" placeholder="10" oninput="calc()">
+            </div>
+            <div class="field">
+              <div style="margin-top:22px;">
+                <div class="metric-card">
+                  <div class="metric-label">CAC</div>
+                  <div class="metric-value" id="m-cac">—</div>
+                  <div class="metric-unit">стоимость 1 клиента</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LTV -->
+      <div class="section">
+        <div class="section-title">LTV — пожизненная ценность клиента</div>
+        <div class="card">
+          <div class="toggle-group">
+            <button class="toggle-btn active" onclick="setLTVMode('sub',this)">Подписка / повторные продажи</button>
+            <button class="toggle-btn" onclick="setLTVMode('one',this)">Разовая продажа</button>
+          </div>
+
+          <div id="ltv-sub">
+            <div class="formula-box">
+              LTV = ( <span class="fvar">ARPU</span> × <span class="fvar">Gross Margin %</span> ) ÷ <span class="fvar">Churn %</span>
+            </div>
+            <div class="field-row-3">
+              <div class="field">
+                <label class="label">ARPU <span class="label-hint">выручка с 1 клиента/мес</span></label>
+                <div class="input-wrap">
+                  <span class="input-suffix">₽</span>
+                  <input type="number" class="input input-mono has-suffix" id="s-arpu" placeholder="1990" oninput="calc()">
+                </div>
+              </div>
+              <div class="field">
+                <label class="label">Gross Margin <span class="label-hint">авто из шага 4</span></label>
+                <div class="input-wrap">
+                  <span class="input-suffix">%</span>
+                  <input type="number" class="input input-mono has-suffix" id="s-gm-ltv" placeholder="70" oninput="calc()" min="0" max="100">
+                </div>
+              </div>
+              <div class="field">
+                <label class="label">Monthly Churn <span class="label-hint">% уходящих в мес</span></label>
+                <div class="input-wrap">
+                  <span class="input-suffix">%</span>
+                  <input type="number" class="input input-mono has-suffix" id="s-churn" placeholder="10" oninput="calc()" min="0" max="100">
+                </div>
+                <div class="field-hint">10% = 1 из 10 уходит каждый месяц</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="ltv-one" style="display:none;">
+            <div class="formula-box">
+              LTV = <span class="fvar">чек</span> × <span class="fvar">покупок/год</span> × <span class="fvar">лет</span> × <span class="fvar">GM %</span>
+            </div>
+            <div class="field-row-2">
+              <div class="field">
+                <label class="label">Средний чек</label>
+                <div class="input-wrap">
+                  <span class="input-suffix">₽</span>
+                  <input type="number" class="input input-mono has-suffix" id="s-avg-order" placeholder="5000" oninput="calc()">
+                </div>
+              </div>
+              <div class="field">
+                <label class="label">Покупок в год</label>
+                <input type="number" class="input input-mono" id="s-freq" placeholder="2" oninput="calc()">
+              </div>
+            </div>
+            <div class="field-row-2">
+              <div class="field">
+                <label class="label">Клиент остаётся (лет)</label>
+                <input type="number" class="input input-mono" id="s-lifespan" placeholder="3" oninput="calc()">
+              </div>
+              <div class="field">
+                <label class="label">Gross Margin</label>
+                <div class="input-wrap">
+                  <span class="input-suffix">%</span>
+                  <input type="number" class="input input-mono has-suffix" id="s-gm-one" placeholder="60" oninput="calc()" min="0" max="100">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Break-even -->
+      <div class="section">
+        <div class="section-title">Точка безубыточности</div>
+        <div class="card">
+          <div class="field-row-2">
+            <div class="field">
+              <label class="label">Постоянные расходы в месяц</label>
+              <div class="input-wrap">
+                <span class="input-suffix">₽</span>
+                <input type="number" class="input input-mono has-suffix" id="s-fixed" placeholder="80000" oninput="calc()">
+              </div>
+              <div class="field-hint">Аренда, зарплата команды, ПО, ваша зарплата</div>
+            </div>
+            <div class="field">
+              <div style="margin-top:22px;">
+                <div class="metric-card">
+                  <div class="metric-label">Break-even</div>
+                  <div class="metric-value" id="m-breakeven">—</div>
+                  <div class="metric-unit">продаж/мес для выхода в 0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="calc-sidebar">
+      <div class="section-title">Ключевые метрики</div>
+      <div class="card" style="padding:16px;">
+        <div style="margin-bottom:14px;">
+          <div class="metric-label">LTV</div>
+          <div class="metric-value" id="m-ltv" style="font-size:1.5rem;">—</div>
+          <div class="metric-unit">пожизненная ценность</div>
+        </div>
+        <div class="divider"></div>
+        <div style="margin:14px 0;">
+          <div class="metric-label">CAC</div>
+          <div class="metric-value" id="m-cac-2" style="font-size:1.5rem;">—</div>
+          <div class="metric-unit">стоимость привлечения</div>
+        </div>
+        <div class="divider"></div>
+        <div style="margin:14px 0;">
+          <div class="metric-label">LTV / CAC</div>
+          <div class="metric-value" id="m-ltv-cac" style="font-size:2rem;">—</div>
+          <div id="m-ltv-cac-status" class="metric-status neutral">—</div>
+          <div class="metric-unit" style="margin-top:6px;">норма: > 3</div>
+        </div>
+        <div class="divider"></div>
+        <div style="margin:14px 0;">
+          <div class="metric-label">Payback Period</div>
+          <div class="metric-value" id="m-payback" style="font-size:1.5rem;">—</div>
+          <div class="metric-unit">месяцев до окупаемости CAC</div>
+        </div>
+      </div>
+
+      <div class="card-inset" style="margin-top:10px;padding:14px;">
+        <div class="section-title" style="margin-bottom:8px;">Расшифровка LTV/CAC</div>
+        <div style="font-size:0.8rem;line-height:1.6;color:var(--text-secondary);">
+          <div style="padding:3px 0;border-bottom:1px solid var(--border);">
+            <span style="font-family:var(--font-mono);font-weight:600;color:var(--bad-dot);">&lt; 1</span> — убыток на каждом клиенте
+          </div>
+          <div style="padding:3px 0;border-bottom:1px solid var(--border);">
+            <span style="font-family:var(--font-mono);font-weight:600;color:var(--bad-dot);">1 – 2</span> — выживание, нет буфера
+          </div>
+          <div style="padding:3px 0;border-bottom:1px solid var(--border);">
+            <span style="font-family:var(--font-mono);font-weight:600;color:var(--warn-dot);">2 – 3</span> — работает, но слабо
+          </div>
+          <div style="padding:3px 0;border-bottom:1px solid var(--border);">
+            <span style="font-family:var(--font-mono);font-weight:600;color:var(--good-dot);">3 – 5</span> — норма YC
+          </div>
+          <div style="padding:3px 0;">
+            <span style="font-family:var(--font-mono);font-weight:600;color:var(--good-dot);">&gt; 5</span> — отлично
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-secondary" onclick="goTo(3)">← Назад</button>
+    <button class="btn-primary" onclick="goTo(5)">Следующий шаг →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- STEP 6: P&L И ФИНМОДЕЛЬ                       -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="step" id="step-5">
+  <div class="step-header">
+    <div class="step-eyebrow">
+      <span class="step-num">Шаг 06 / 08</span>
+      <span class="step-badge"><span class="step-badge-dot"></span> 10 минут</span>
+    </div>
+    <h1 class="step-title">P&amp;L и финмодель</h1>
+    <p class="step-desc">Смотрим на картинку целиком: выручка, расходы, прибыль. Три сценария развития.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">P&L — текущий / реалистичный месяц</div>
+    <div class="card">
+      <div class="field-row-2">
+        <div class="field">
+          <label class="label">Клиентов / продаж в месяц</label>
+          <input type="number" class="input input-mono" id="s-pl-clients" placeholder="50" oninput="calcPL()">
+        </div>
+        <div class="field">
+          <label class="label">Средний чек <span class="label-hint">₽/мес или за покупку</span></label>
+          <div class="input-wrap">
+            <span class="input-suffix">₽</span>
+            <input type="number" class="input input-mono has-suffix" id="s-pl-price" placeholder="1990" oninput="calcPL()">
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="field-row-3">
+        <div class="field">
+          <label class="label">Расходы на маркетинг</label>
+          <div class="input-wrap">
+            <span class="input-suffix">₽</span>
+            <input type="number" class="input input-mono has-suffix" id="s-pl-mkt" placeholder="30000" oninput="calcPL()">
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">Зарплаты (вкл. себя)</label>
+          <div class="input-wrap">
+            <span class="input-suffix">₽</span>
+            <input type="number" class="input input-mono has-suffix" id="s-pl-salaries" placeholder="100000" oninput="calcPL()">
+          </div>
+        </div>
+        <div class="field">
+          <label class="label">Прочие расходы</label>
+          <div class="input-wrap">
+            <span class="input-suffix">₽</span>
+            <input type="number" class="input input-mono has-suffix" id="s-pl-other" placeholder="20000" oninput="calcPL()">
+          </div>
+          <div class="field-hint">Аренда, ПО, сервисы, налоги</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-grid" style="margin-top:12px;">
+      <div class="metric-card">
+        <div class="metric-label">Выручка</div>
+        <div class="metric-value" id="m-revenue">—</div>
+        <div class="metric-unit">в месяц</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Gross Profit</div>
+        <div class="metric-value" id="m-gross-profit">—</div>
+        <div class="metric-unit">после COGS</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">EBITDA</div>
+        <div class="metric-value" id="m-ebitda">—</div>
+        <div class="metric-unit">до % и налогов</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Три сценария — месяц 6</div>
+    <div class="scenarios-grid">
+      <div class="scenario-card">
+        <div class="scenario-header">Пессимистичный</div>
+        <div class="scenario-body">
+          <div class="field" style="margin-bottom:8px;">
+            <label class="label" style="font-size:0.75rem;">Клиентов</label>
+            <input type="number" class="input input-mono" id="sc-pess-cl" placeholder="20" oninput="calcScenarios()" style="padding:5px 8px;font-size:0.875rem;">
+          </div>
+          <div class="divider"></div>
+          <div class="scenario-row"><span>Выручка</span><span class="val" id="sc-pess-rev">—</span></div>
+          <div class="scenario-row"><span>EBITDA</span><span class="val" id="sc-pess-ebitda">—</span></div>
+        </div>
+      </div>
+      <div class="scenario-card">
+        <div class="scenario-header" style="background:var(--warn-bg);color:var(--warn-text);">Реалистичный</div>
+        <div class="scenario-body">
+          <div class="field" style="margin-bottom:8px;">
+            <label class="label" style="font-size:0.75rem;">Клиентов</label>
+            <input type="number" class="input input-mono" id="sc-real-cl" placeholder="50" oninput="calcScenarios()" style="padding:5px 8px;font-size:0.875rem;">
+          </div>
+          <div class="divider"></div>
+          <div class="scenario-row"><span>Выручка</span><span class="val" id="sc-real-rev">—</span></div>
+          <div class="scenario-row"><span>EBITDA</span><span class="val" id="sc-real-ebitda">—</span></div>
+        </div>
+      </div>
+      <div class="scenario-card">
+        <div class="scenario-header" style="background:var(--good-bg);color:var(--good-text);">Оптимистичный</div>
+        <div class="scenario-body">
+          <div class="field" style="margin-bottom:8px;">
+            <label class="label" style="font-size:0.75rem;">Клиентов</label>
+            <input type="number" class="input input-mono" id="sc-opt-cl" placeholder="120" oninput="calcScenarios()" style="padding:5px 8px;font-size:0.875rem;">
+          </div>
+          <div class="divider"></div>
+          <div class="scenario-row"><span>Выручка</span><span class="val" id="sc-opt-rev">—</span></div>
+          <div class="scenario-row"><span>EBITDA</span><span class="val" id="sc-opt-ebitda">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-secondary" onclick="goTo(4)">← Назад</button>
+    <button class="btn-primary" onclick="goTo(6)">Следующий шаг →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- STEP 7: СКОРИНГ                               -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="step" id="step-6">
+  <div class="step-header">
+    <div class="step-eyebrow">
+      <span class="step-num">Шаг 07 / 08</span>
+      <span class="step-badge"><span class="step-badge-dot"></span> 3 минуты</span>
+    </div>
+    <h1 class="step-title">Скор жизнеспособности</h1>
+    <p class="step-desc">7 из 10 параметров посчитаны автоматически из ваших данных. Ответьте на 3 вопроса — и получите итоговый скор.</p>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Автоматически — из ваших данных</div>
+    <div class="card" id="auto-scores-container">
+      <!-- JS fills this on step entry -->
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Три вопроса</div>
+
+    <div class="card score-q-card">
+      <div class="score-q-title">Конкурентное преимущество</div>
+      <div class="score-q-sub">Насколько сложно конкуренту скопировать ваше решение?</div>
+      <div class="score-q-options" id="q-comp">
+        <button class="score-q-btn" onclick="setManual('comp',2,this,'q-comp')">
+          <span>Скопируют легко — технических барьеров нет</span><span class="score-q-badge">2</span>
+        </button>
+        <button class="score-q-btn" onclick="setManual('comp',5,this,'q-comp')">
+          <span>Есть отличие, но повторимо за 6–12 месяцев</span><span class="score-q-badge">5</span>
+        </button>
+        <button class="score-q-btn" onclick="setManual('comp',8,this,'q-comp')">
+          <span>Технология / сообщество / эксклюзивный доступ — трудно воспроизвести</span><span class="score-q-badge">8</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card score-q-card">
+      <div class="score-q-title">Скорость проверки гипотезы</div>
+      <div class="score-q-sub">Сколько нужно денег и времени чтобы узнать — работает ли идея?</div>
+      <div class="score-q-options" id="q-valid">
+        <button class="score-q-btn" onclick="setManual('valid',2,this,'q-valid')">
+          <span>Больше 6 месяцев и серьёзные инвестиции (&gt;500к₽)</span><span class="score-q-badge">2</span>
+        </button>
+        <button class="score-q-btn" onclick="setManual('valid',5,this,'q-valid')">
+          <span>2–6 месяцев, 50–500к₽ — нужен MVP или пилот</span><span class="score-q-badge">5</span>
+        </button>
+        <button class="score-q-btn" onclick="setManual('valid',9,this,'q-valid')">
+          <span>За неделю и менее 50к₽ — лендинг, звонки, простой прототип</span><span class="score-q-badge">9</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="card score-q-card">
+      <div class="score-q-title">«Почему именно вы»</div>
+      <div class="score-q-sub">Какой у вас unfair advantage в этой нише?</div>
+      <div class="score-q-options" id="q-team">
+        <button class="score-q-btn" onclick="setManual('team',2,this,'q-team')">
+          <span>Ниша новая для меня — учусь в процессе</span><span class="score-q-badge">2</span>
+        </button>
+        <button class="score-q-btn" onclick="setManual('team',5,this,'q-team')">
+          <span>Есть опыт в смежной области или в команде есть эксперт</span><span class="score-q-badge">5</span>
+        </button>
+        <button class="score-q-btn" onclick="setManual('team',9,this,'q-team')">
+          <span>Я сам клиент / работал в нише / есть прямой доступ к аудитории</span><span class="score-q-badge">9</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:24px;margin-top:24px;padding:24px;background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--r);">
+    <div style="flex:1;">
+      <div style="font-size:0.6875rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:4px;">Итоговый скор</div>
+      <div id="score-total-display" style="font-family:var(--font-mono);font-size:3rem;font-weight:600;letter-spacing:-0.04em;color:var(--text-primary);line-height:1;">—<span style="font-size:1.25rem;color:var(--text-muted);font-weight:400;">/100</span></div>
+    </div>
+    <div style="flex:2;">
+      <div id="score-verdict-preview" style="font-size:1rem;font-weight:500;color:var(--text-secondary);">Заполните данные выше</div>
+      <div id="score-verdict-action" style="font-size:0.8125rem;color:var(--text-muted);margin-top:4px;line-height:1.4;"></div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-secondary" onclick="goTo(5)">← Назад</button>
+    <button class="btn-primary" onclick="goTo(7)">Результаты →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- STEP 8: РЕЗУЛЬТАТЫ                            -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="step" id="step-7">
+  <div class="step-header">
+    <div class="step-eyebrow">
+      <span class="step-num">Шаг 08 / 08</span>
+      <span class="step-badge"><span class="step-badge-dot"></span> Итог</span>
+    </div>
+    <h1 class="step-title">Результаты</h1>
+    <p class="step-desc">Полный разбор бизнес-модели. Этот отчёт можно распечатать или скопировать.</p>
+  </div>
+
+  <div id="verdict-container"></div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;">
+    <div>
+      <div class="result-section-title">Рынок</div>
+      <div class="result-row"><span class="result-row-key">Идея</span><span class="result-row-value" id="r-idea">—</span></div>
+      <div class="result-row"><span class="result-row-key">TAM</span><span class="result-row-value" id="r-tam">—</span></div>
+      <div class="result-row"><span class="result-row-key">SAM</span><span class="result-row-value" id="r-sam">—</span></div>
+      <div class="result-row"><span class="result-row-key">SOM (цель)</span><span class="result-row-value" id="r-som">—</span></div>
+    </div>
+    <div>
+      <div class="result-section-title">Юнит-экономика</div>
+      <div class="result-row"><span class="result-row-key">CAC</span><span class="result-row-value" id="r-cac">—</span></div>
+      <div class="result-row"><span class="result-row-key">LTV</span><span class="result-row-value" id="r-ltv">—</span></div>
+      <div class="result-row"><span class="result-row-key">LTV/CAC</span><span class="result-row-value" id="r-ltv-cac">—</span></div>
+      <div class="result-row"><span class="result-row-key">Payback Period</span><span class="result-row-value" id="r-payback">—</span></div>
+      <div class="result-row"><span class="result-row-key">Gross Margin</span><span class="result-row-value" id="r-gm">—</span></div>
+      <div class="result-row"><span class="result-row-key">Break-even</span><span class="result-row-value" id="r-be">—</span></div>
+    </div>
+  </div>
+
+  <div class="result-section-title">Скоринг — <span id="r-total-score">50</span>/100</div>
+  <div id="score-breakdown" style="display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:24px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;"></div>
+
+  <div class="section">
+    <div class="result-section-title">Топ-3 слабых места</div>
+    <div id="weak-spots" class="card-inset"></div>
+  </div>
+
+  <div class="section">
+    <div class="result-section-title">Следующие 48 часов</div>
+    <div class="card">
+      <div class="field">
+        <label class="label">Главный вопрос который нужно проверить</label>
+        <textarea class="textarea" id="s-next-question" placeholder="Какая гипотеза самая рискованная? Как проверить дёшево?"></textarea>
+      </div>
+      <div class="field-row-2">
+        <div class="field">
+          <label class="label">С кем поговорить (5 реальных клиентов)</label>
+          <textarea class="textarea" style="min-height:60px;" id="s-next-talk" placeholder="Имена, контакты, где найти"></textarea>
+        </div>
+        <div class="field">
+          <label class="label">Что сделать за неделю</label>
+          <textarea class="textarea" style="min-height:60px;" id="s-next-do" placeholder="Минимальный шаг для проверки идеи"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-secondary" onclick="goTo(6)">← Назад</button>
+    <div style="display:flex;gap:10px;">
+      <button class="btn-secondary no-print" onclick="window.print()">Распечатать</button>
+      <button class="btn-new-student" onclick="newStudent()">Следующий студент →</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let ltvMode = 'sub';
+let currentStep = 0;
+let timerInterval = null;
+let timerSeconds = 45 * 60;
+let timerRunning = false;
+let studentIndex = 1;
+
+const STEPS = [
+  { label: 'Идея',     minutes: 5  },
+  { label: 'Рынок',    minutes: 12 },
+  { label: 'Конкуренты', minutes: 8 },
+  { label: 'Модель',   minutes: 7  },
+  { label: 'Unit Econ', minutes: 15 },
+  { label: 'P&L',      minutes: 10 },
+  { label: 'Скоринг',  minutes: 5  },
+  { label: 'Итог',     minutes: 3  },
+];
+
+const SCORE_LABELS = ['Размер рынка','Острота проблемы','LTV/CAC','Gross Margin','Payback','Конкуренция','Валидация','Повторность','Масштаб','«Почему вы»'];
+let manualScores = { comp: null, valid: null, team: null };
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+function goTo(step) {
+  document.querySelectorAll('.step').forEach((el, i) => {
+    el.classList.toggle('active', i === step);
+  });
+  currentStep = step;
+  updateProgress();
+  updateTimerInfo();
+  if (step === 6) { buildAutoScoresUI(); updateScore(); }
+  if (step === 7) buildResults();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  save();
+}
+
+function updateProgress() {
+  const container = document.getElementById('progress-steps');
+  container.innerHTML = '';
+  STEPS.forEach((s, i) => {
+    if (i > 0) {
+      const conn = document.createElement('div');
+      conn.className = 'progress-connector';
+      container.appendChild(conn);
+    }
+    const el = document.createElement('div');
+    el.className = 'progress-step' + (i < currentStep ? ' done' : '') + (i === currentStep ? ' active' : '');
+    el.onclick = () => goTo(i);
+    el.innerHTML = `<div class="progress-step-dot">${i < currentStep ? '✓' : i + 1}</div><div class="progress-step-label">${s.label}</div>`;
+    container.appendChild(el);
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// TIMER
+// ═══════════════════════════════════════════════════
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.querySelector('.btn-timer').textContent = '▶ Старт';
+  } else {
+    timerInterval = setInterval(() => {
+      if (timerSeconds > 0) {
+        timerSeconds--;
+        renderTimer();
+      } else {
+        clearInterval(timerInterval);
+        timerRunning = false;
+      }
+    }, 1000);
+    timerRunning = true;
+    document.querySelector('.btn-timer').textContent = '⏸ Пауза';
+  }
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = 45 * 60;
+  renderTimer();
+  document.querySelector('.btn-timer').textContent = '▶ Старт';
+}
+
+function renderTimer() {
+  const m = Math.floor(timerSeconds / 60);
+  const s = timerSeconds % 60;
+  const el = document.getElementById('timer-display');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = 'timer-display' + (timerSeconds < 600 ? ' urgent' : timerSeconds < 1200 ? ' warn' : '');
+}
+
+function updateTimerInfo() {
+  const s = STEPS[currentStep];
+  document.getElementById('timer-step-info').innerHTML =
+    `Шаг ${currentStep + 1} · рекомендовано <strong>${s.minutes} мин</strong>`;
+}
+
+function toggleClass() {
+  studentIndex = studentIndex === 1 ? 2 : 1;
+  document.getElementById('student-count').textContent = `${studentIndex}/2`;
+}
+
+// ═══════════════════════════════════════════════════
+// CALCULATIONS
+// ═══════════════════════════════════════════════════
+function v(id) {
+  const el = document.getElementById(id);
+  if (!el) return 0;
+  const val = parseFloat(el.value);
+  return isNaN(val) ? 0 : val;
+}
+
+function fmt(n) {
+  if (!n || isNaN(n) || !isFinite(n)) return '—';
+  if (Math.abs(n) >= 1e9) return (n / 1e9).toFixed(1) + ' млрд₽';
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(1) + ' млн₽';
+  if (Math.abs(n) >= 1e3) return (n / 1e3).toFixed(0) + ' тыс₽';
+  return Math.round(n).toLocaleString('ru') + '₽';
+}
+
+function fmtRatio(n) {
+  if (!n || isNaN(n) || !isFinite(n)) return '—';
+  return n.toFixed(2) + 'x';
+}
+
+function fmtMonths(n) {
+  if (!n || isNaN(n) || !isFinite(n)) return '—';
+  return Math.round(n) + ' мес';
+}
+
+function fmtPct(n) {
+  if (!n || isNaN(n)) return '—';
+  return n.toFixed(1) + '%';
+}
+
+function setMetric(id, val, statusClass) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = val;
+  el.className = 'metric-value' + (statusClass ? ' ' + statusClass : '');
+}
+
+function calc() {
+  // TAM/SAM/SOM
+  const tamClients = v('s-tam-clients');
+  const tamPrice = v('s-tam-price');
+  const samPct = v('s-sam-pct');
+  const somPct = v('s-som-pct');
+  const tam = tamClients * tamPrice;
+  const sam = tam * (samPct / 100);
+  const som = sam * (somPct / 100);
+  setMetric('m-tam', fmt(tam));
+  setMetric('m-sam', fmt(sam));
+  setMetric('m-som', fmt(som));
+
+  // Gross Margin
+  const price = v('s-price');
+  const cogs = v('s-cogs');
+  const gm = price > 0 ? ((price - cogs) / price) * 100 : 0;
+  setMetric('m-gm', fmtPct(gm));
+
+  // Sync GM to LTV fields
+  const gmInput = document.getElementById('s-gm-ltv');
+  const gmOneInput = document.getElementById('s-gm-one');
+  if (gmInput && !gmInput._userEdited) gmInput.value = gm.toFixed(1);
+  if (gmOneInput && !gmOneInput._userEdited) gmOneInput.value = gm.toFixed(1);
+
+  // CAC
+  const adSpend = v('s-ad-spend');
+  const salesCost = v('s-sales-cost');
+  const newCustomers = v('s-new-customers');
+  const cac = newCustomers > 0 ? (adSpend + salesCost) / newCustomers : 0;
+  const cacFmt = cac > 0 ? fmt(cac) : '—';
+  setMetric('m-cac', cacFmt);
+  setMetric('m-cac-2', cacFmt);
+
+  // LTV
+  let ltv = 0;
+  if (ltvMode === 'sub') {
+    const arpu = v('s-arpu');
+    const gmLTV = v('s-gm-ltv') / 100;
+    const churn = v('s-churn') / 100;
+    ltv = churn > 0 ? (arpu * gmLTV) / churn : 0;
+  } else {
+    const avgOrder = v('s-avg-order');
+    const freq = v('s-freq');
+    const lifespan = v('s-lifespan');
+    const gmOne = v('s-gm-one') / 100;
+    ltv = avgOrder * freq * lifespan * gmOne;
+  }
+  setMetric('m-ltv', fmt(ltv));
+
+  // LTV/CAC
+  const ratio = cac > 0 ? ltv / cac : 0;
+  let ratioClass = '', ratioStatus = '', ratioStatusClass = '';
+  if (ratio <= 0)       { ratioClass = '';     ratioStatus = '—';              ratioStatusClass = 'neutral'; }
+  else if (ratio < 1)   { ratioClass = 'bad';  ratioStatus = 'Убыток на клиенте'; ratioStatusClass = 'bad'; }
+  else if (ratio < 2)   { ratioClass = 'bad';  ratioStatus = 'Выживание';     ratioStatusClass = 'bad'; }
+  else if (ratio < 3)   { ratioClass = 'warn'; ratioStatus = 'Слабовато';     ratioStatusClass = 'warn'; }
+  else if (ratio < 5)   { ratioClass = 'good'; ratioStatus = 'Норма YC';      ratioStatusClass = 'good'; }
+  else                   { ratioClass = 'good'; ratioStatus = 'Отлично';       ratioStatusClass = 'good'; }
+
+  const ratioEl = document.getElementById('m-ltv-cac');
+  if (ratioEl) {
+    ratioEl.textContent = ratio > 0 ? fmtRatio(ratio) : '—';
+    ratioEl.className = 'metric-value' + (ratio > 0 ? ' ' + ratioClass : '');
+  }
+  const statusEl = document.getElementById('m-ltv-cac-status');
+  if (statusEl) {
+    statusEl.textContent = ratioStatus;
+    statusEl.className = 'metric-status ' + ratioStatusClass;
+  }
+
+  // Payback
+  const arpu = v('s-arpu');
+  const gmLTV = v('s-gm-ltv') / 100;
+  const payback = (arpu > 0 && gmLTV > 0) ? cac / (arpu * gmLTV) : 0;
+  setMetric('m-payback', payback > 0 ? fmtMonths(payback) : '—');
+
+  // Break-even
+  const fixed = v('s-fixed');
+  const marginPerUnit = price - cogs;
+  const be = marginPerUnit > 0 ? Math.ceil(fixed / marginPerUnit) : 0;
+  setMetric('m-breakeven', be > 0 ? be + ' продаж' : '—');
+
+  // Auto-suggest scores from metrics
+  autoSuggestScores(ratio, gm, payback);
+}
+
+function calcPL() {
+  const clients = v('s-pl-clients');
+  const price = v('s-pl-price') || v('s-price');
+  const cogs = v('s-cogs');
+  const mkt = v('s-pl-mkt');
+  const sal = v('s-pl-salaries');
+  const other = v('s-pl-other');
+
+  const revenue = clients * price;
+  const grossProfit = revenue - clients * cogs;
+  const ebitda = grossProfit - mkt - sal - other;
+
+  setMetric('m-revenue', fmt(revenue));
+  setMetric('m-gross-profit', fmt(grossProfit), grossProfit > 0 ? 'good' : 'bad');
+  setMetric('m-ebitda', fmt(ebitda), ebitda > 0 ? 'good' : 'bad');
+
+  calcScenarios();
+}
+
+function calcScenarios() {
+  const price = v('s-pl-price') || v('s-price');
+  const cogs = v('s-cogs');
+  const mkt = v('s-pl-mkt');
+  const sal = v('s-pl-salaries');
+  const other = v('s-pl-other');
+  const fixedCosts = mkt + sal + other;
+
+  ['pess','real','opt'].forEach(sc => {
+    const clients = v('sc-' + sc + '-cl');
+    const revenue = clients * price;
+    const grossProfit = revenue - clients * cogs;
+    const ebitda = grossProfit - fixedCosts;
+    const revEl = document.getElementById('sc-' + sc + '-rev');
+    const ebitdaEl = document.getElementById('sc-' + sc + '-ebitda');
+    if (revEl) revEl.textContent = fmt(revenue);
+    if (ebitdaEl) {
+      ebitdaEl.textContent = fmt(Math.abs(ebitda)) + (ebitda < 0 ? ' убыток' : '');
+      ebitdaEl.className = 'val ' + (ebitda >= 0 ? 'profit' : 'loss');
+    }
+  });
+}
+
+function autoSuggestScores() { /* legacy no-op */ }
+
+// ═══════════════════════════════════════════════════
+// AUTO SCORING ENGINE
+// ═══════════════════════════════════════════════════
+function computeAutoScores() {
+  const s = {};
+
+  // 1. Размер рынка (из SOM)
+  const som = v('s-tam-clients') * v('s-tam-price') * v('s-sam-pct') / 100 * v('s-som-pct') / 100;
+  s.market = som <= 0 ? 1 : som < 5e6 ? 2 : som < 50e6 ? 4 : som < 200e6 ? 6 : som < 1e9 ? 8 : 10;
+
+  // 2. Острота проблемы (частота боли + стоимость текущего решения)
+  const freq = document.getElementById('s-pain-freq')?.value || '';
+  const cost = v('s-current-cost');
+  const freqScore = { daily: 9, weekly: 7, monthly: 5, quarterly: 3, yearly: 1 }[freq] || 4;
+  s.problem = Math.min(10, freqScore + (cost > 50000 ? 1 : 0));
+
+  // 3. LTV/CAC (из юнит-экономики)
+  const adSpend = v('s-ad-spend'), salesCost = v('s-sales-cost'), newCust = v('s-new-customers');
+  const cac = newCust > 0 ? (adSpend + salesCost) / newCust : 0;
+  let ltv = 0;
+  if (ltvMode === 'sub') {
+    const arpu = v('s-arpu'), gmL = v('s-gm-ltv') / 100, churn = v('s-churn') / 100;
+    ltv = churn > 0 ? (arpu * gmL) / churn : 0;
+  } else {
+    ltv = v('s-avg-order') * v('s-freq') * v('s-lifespan') * v('s-gm-one') / 100;
+  }
+  const ratio = cac > 0 ? ltv / cac : 0;
+  s.ltvcac = ratio <= 0 ? 1 : ratio < 1 ? 2 : ratio < 2 ? 3 : ratio < 3 ? 5 : ratio < 5 ? 8 : 10;
+
+  // 4. Gross Margin
+  const price = v('s-price'), cogs = v('s-cogs');
+  const gm = price > 0 ? (price - cogs) / price * 100 : 0;
+  s.gm = gm <= 0 ? 1 : gm < 20 ? 2 : gm < 35 ? 4 : gm < 50 ? 6 : gm < 70 ? 8 : 10;
+
+  // 5. Payback Period
+  const arpu2 = v('s-arpu'), gmL2 = v('s-gm-ltv') / 100;
+  const payback = (arpu2 > 0 && gmL2 > 0 && cac > 0) ? cac / (arpu2 * gmL2) : 0;
+  s.payback = payback <= 0 ? 3 : payback > 36 ? 1 : payback > 24 ? 3 : payback > 12 ? 5 : payback > 6 ? 7 : 10;
+
+  // 6. Повторность (из типа бизнес-модели)
+  const bm = document.getElementById('s-bm-type')?.value || '';
+  s.repeat = { saas: 9, freemium: 9, marketplace: 7, ecom: 6, hybrid: 6, product: 3, service: 4, agency: 4 }[bm] || 5;
+
+  // 7. Масштабируемость (из типа бизнес-модели)
+  s.scale = { saas: 9, freemium: 8, marketplace: 8, hybrid: 7, ecom: 5, product: 5, service: 3, agency: 3 }[bm] || 5;
+
+  return s;
+}
+
+function buildAutoScoresUI() {
+  const s = computeAutoScores();
+  const container = document.getElementById('auto-scores-container');
+  if (!container) return;
+
+  const freqLabels = { daily:'каждый день', weekly:'раз в неделю', monthly:'раз в месяц', quarterly:'раз в квартал', yearly:'раз в год' };
+  const bmLabels = { saas:'SaaS-подписка', freemium:'Freemium', marketplace:'Маркетплейс', ecom:'E-commerce', service:'Услуга', agency:'Агентство', product:'Продукт', hybrid:'Гибрид' };
+
+  const som = v('s-tam-clients') * v('s-tam-price') * v('s-sam-pct') / 100 * v('s-som-pct') / 100;
+  const freq = document.getElementById('s-pain-freq')?.value || '';
+  const bm = document.getElementById('s-bm-type')?.value || '';
+
+  const adSpend = v('s-ad-spend'), salesCost = v('s-sales-cost'), newCust = v('s-new-customers');
+  const cac = newCust > 0 ? (adSpend + salesCost) / newCust : 0;
+  let ltv = 0;
+  if (ltvMode === 'sub') { const a=v('s-arpu'),g=v('s-gm-ltv')/100,c=v('s-churn')/100; ltv=c>0?(a*g)/c:0; }
+  else { ltv=v('s-avg-order')*v('s-freq')*v('s-lifespan')*v('s-gm-one')/100; }
+  const ratio = cac > 0 ? ltv / cac : 0;
+  const price = v('s-price'), cogs2 = v('s-cogs');
+  const gm = price > 0 ? (price - cogs2) / price * 100 : 0;
+  const arpu2 = v('s-arpu'), gmL2 = v('s-gm-ltv') / 100;
+  const payback = arpu2 > 0 && gmL2 > 0 && cac > 0 ? cac / (arpu2 * gmL2) : 0;
+
+  const rows = [
+    { key:'market',  name:'Размер рынка',        val:s.market,  from: som > 0 ? `SOM: ${fmt(som)}` : 'нет данных о рынке' },
+    { key:'problem', name:'Острота проблемы',     val:s.problem, from: freq ? `Частота: ${freqLabels[freq]}` : 'частота боли не указана' },
+    { key:'ltvcac',  name:'LTV / CAC',            val:s.ltvcac,  from: ratio > 0 ? `LTV/CAC = ${fmtRatio(ratio)}` : 'нет данных юнит-экономики' },
+    { key:'gm',      name:'Gross Margin',         val:s.gm,      from: gm > 0 ? `GM = ${fmtPct(gm)}` : 'цена / COGS не заполнены' },
+    { key:'payback', name:'Payback Period',       val:s.payback, from: payback > 0 ? `${fmtMonths(payback)} до окупаемости` : 'нет данных' },
+    { key:'repeat',  name:'Повторность покупок',  val:s.repeat,  from: bm ? bmLabels[bm] : 'тип бизнес-модели не выбран' },
+    { key:'scale',   name:'Масштабируемость',     val:s.scale,   from: bm ? bmLabels[bm] : 'тип бизнес-модели не выбран' },
+  ];
+
+  container.innerHTML = rows.map(r => {
+    const color = r.val <= 3 ? 'var(--bad-dot)' : r.val <= 6 ? 'var(--warn-dot)' : 'var(--good-dot)';
+    return `<div class="auto-score-row">
+      <div><div class="auto-score-name">${r.name}</div><div class="auto-score-from">${r.from}</div></div>
+      <div class="auto-score-line"></div>
+      <div><div class="auto-score-num" style="color:${color}">${r.val}</div><div class="auto-score-denom">из 10</div></div>
+    </div>`;
+  }).join('');
+}
+
+function setManual(key, val, btn, groupId) {
+  manualScores[key] = val;
+  document.getElementById(groupId).querySelectorAll('.score-q-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  updateScore();
+}
+
+// ═══════════════════════════════════════════════════
+// SCORING
+// ═══════════════════════════════════════════════════
+function updateScore() {
+  const auto = computeAutoScores();
+  const autoTotal = auto.market + auto.problem + auto.ltvcac + auto.gm + auto.payback + auto.repeat + auto.scale;
+  const manualTotal = (manualScores.comp || 0) + (manualScores.valid || 0) + (manualScores.team || 0);
+  const allAnswered = manualScores.comp !== null && manualScores.valid !== null && manualScores.team !== null;
+  const total = autoTotal + manualTotal;
+
+  const display = document.getElementById('score-total-display');
+  if (display) {
+    if (allAnswered) {
+      display.innerHTML = `${total}<span style="font-size:1.25rem;color:var(--text-muted);font-weight:400;">/100</span>`;
+    } else {
+      const remaining = [manualScores.comp, manualScores.valid, manualScores.team].filter(x => x === null).length;
+      display.innerHTML = `${autoTotal + manualTotal}<span style="font-size:1.25rem;color:var(--text-muted);font-weight:400;">/100</span>`;
+    }
+  }
+
+  const vp = document.getElementById('score-verdict-preview');
+  const va = document.getElementById('score-verdict-action');
+  if (!allAnswered) {
+    const unanswered = ['конкуренция','валидация','«почему вы»'].filter((_,i) => [manualScores.comp, manualScores.valid, manualScores.team][i] === null);
+    if (vp) { vp.textContent = `Осталось ответить: ${unanswered.join(', ')}`; vp.style.color = 'var(--text-muted)'; }
+    if (va) va.textContent = '';
+    return;
+  }
+
+  const verdict = getVerdict(total);
+  if (vp) { vp.textContent = verdict.label; vp.style.color = verdict.type === 'strong' ? 'var(--good-dot)' : verdict.type === 'moderate' ? 'var(--warn-dot)' : 'var(--bad-dot)'; }
+  if (va) va.textContent = verdict.action;
+}
+
+function getVerdict(score) {
+  if (score >= 86) return { type: 'strong',   label: 'Масштабировать — инвестиционная история', action: 'Думай о привлечении капитала для ускорения. Фокус на скорость выхода на рынок.' };
+  if (score >= 71) return { type: 'strong',   label: 'Запускать — сильная идея',                action: 'Переходи к MVP прямо сейчас. Время — главный актив. Первые продажи важнее идеального продукта.' };
+  if (score >= 51) return { type: 'moderate', label: 'Доработать → MVP',                        action: 'Есть потенциал, но слишком много допущений. Определи 2 самых рискованных гипотезы и проверь за 2 недели.' };
+  if (score >= 31) return { type: 'moderate', label: 'Высокий риск — валидировать сначала',     action: 'Перед любыми вложениями: 10 разговоров с реальными клиентами. Не с друзьями.' };
+  return             { type: 'risky',    label: 'Стоп — переосмыслить фундаментально',      action: 'Фундаментальная проблема: рынок мал, экономика не сходится, или боль недостаточно острая. Пивот нужен на уровне идеи.' };
+}
+
+// ═══════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════
+function buildResults() {
+  calc();
+  updateScore();
+
+  // Idea name
+  const ideaName = document.getElementById('s-idea-name').value || '—';
+  document.getElementById('r-idea').textContent = ideaName;
+
+  // Market
+  const tamClients = v('s-tam-clients'), tamPrice = v('s-tam-price');
+  const samPct = v('s-sam-pct'), somPct = v('s-som-pct');
+  const tam = tamClients * tamPrice;
+  const sam = tam * samPct / 100;
+  const som = sam * somPct / 100;
+  document.getElementById('r-tam').textContent = fmt(tam);
+  document.getElementById('r-sam').textContent = fmt(sam);
+  document.getElementById('r-som').textContent = fmt(som);
+
+  // Unit econ
+  const adSpend = v('s-ad-spend'), salesCost = v('s-sales-cost'), newCust = v('s-new-customers');
+  const cac = newCust > 0 ? (adSpend + salesCost) / newCust : 0;
+  const price = v('s-price'), cogs = v('s-cogs');
+  const gm = price > 0 ? (price - cogs) / price * 100 : 0;
+  let ltv = 0;
+  if (ltvMode === 'sub') {
+    const arpu = v('s-arpu'), gmL = v('s-gm-ltv') / 100, churn = v('s-churn') / 100;
+    ltv = churn > 0 ? (arpu * gmL) / churn : 0;
+  } else {
+    ltv = v('s-avg-order') * v('s-freq') * v('s-lifespan') * v('s-gm-one') / 100;
+  }
+  const ratio = cac > 0 ? ltv / cac : 0;
+  const arpu = v('s-arpu'), gmL = v('s-gm-ltv') / 100;
+  const payback = arpu > 0 && gmL > 0 ? cac / (arpu * gmL) : 0;
+  const fixed = v('s-fixed');
+  const marginUnit = price - cogs;
+  const be = marginUnit > 0 ? Math.ceil(fixed / marginUnit) : 0;
+
+  document.getElementById('r-cac').textContent = fmt(cac);
+  document.getElementById('r-ltv').textContent = fmt(ltv);
+  document.getElementById('r-ltv-cac').textContent = fmtRatio(ratio);
+  document.getElementById('r-payback').textContent = fmtMonths(payback);
+  document.getElementById('r-gm').textContent = fmtPct(gm);
+  document.getElementById('r-be').textContent = be > 0 ? be + ' продаж/мес' : '—';
+
+  // Score — собираем все 10 оценок
+  const auto = computeAutoScores();
+  const allScores = [
+    auto.market, auto.problem, auto.ltvcac, auto.gm, auto.payback, auto.repeat, auto.scale,
+    manualScores.comp || 0, manualScores.valid || 0, manualScores.team || 0
+  ];
+  const total = allScores.reduce((a, b) => a + b, 0);
+  document.getElementById('r-total-score').textContent = total;
+
+  // Verdict
+  const verdict = getVerdict(total);
+  document.getElementById('verdict-container').innerHTML = `
+    <div class="verdict-card ${verdict.type}">
+      <div class="verdict-score">${total}</div>
+      <div class="verdict-label">${verdict.label}</div>
+      <div class="verdict-sub">${verdict.action}</div>
+    </div>`;
+
+  // Score breakdown
+  const breakdown = document.getElementById('score-breakdown');
+  breakdown.innerHTML = allScores.map((s, i) => {
+    const color = s <= 3 ? 'var(--bad-dot)' : s <= 6 ? 'var(--warn-dot)' : 'var(--good-dot)';
+    const isAuto = i < 7;
+    return `<div style="padding:10px 16px;border-bottom:1px solid var(--border);${i%2===1?'border-left:1px solid var(--border)':''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <span style="font-size:0.8125rem;color:var(--text-secondary);">${SCORE_LABELS[i]}</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          ${isAuto ? `<span style="font-size:0.6rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);background:var(--bg-elevated);border:1px solid var(--border);border-radius:3px;padding:1px 4px;">авто</span>` : ''}
+          <span style="font-family:var(--font-mono);font-weight:600;font-size:1rem;color:${color};">${s}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Weak spots
+  const scoreMap = allScores.map((s, i) => ({ name: SCORE_LABELS[i], val: s }));
+  scoreMap.sort((a, b) => a.val - b.val);
+  const weak = scoreMap.slice(0, 3);
+  document.getElementById('weak-spots').innerHTML = weak.map((w, i) => `
+    <div style="padding:10px 0;${i < 2 ? 'border-bottom:1px solid var(--border)' : ''}">
+      <span style="font-weight:500;color:var(--text-primary);">${w.name}</span>
+      <span style="font-family:var(--font-mono);font-size:0.875rem;color:var(--bad-dot);margin-left:8px;">${w.val}/10</span>
+      <span style="font-size:0.8125rem;color:var(--text-muted);margin-left:8px;">— сюда нужно направить первые 30 дней</span>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// BM SELECTOR
+// ═══════════════════════════════════════════════════
+function selectBM(el, type) {
+  document.querySelectorAll('.bm-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('s-bm-type').value = type;
+}
+
+// ═══════════════════════════════════════════════════
+// LTV MODE
+// ═══════════════════════════════════════════════════
+function setLTVMode(mode, btn) {
+  ltvMode = mode;
+  document.getElementById('ltv-sub').style.display = mode === 'sub' ? 'block' : 'none';
+  document.getElementById('ltv-one').style.display = mode === 'one' ? 'block' : 'none';
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  calc();
+}
+
+// ═══════════════════════════════════════════════════
+// META
+// ═══════════════════════════════════════════════════
+function updateMeta() {
+  const name = document.getElementById('s-name').value;
+  document.getElementById('meta-student-name').textContent = name || '—';
+}
+
+// ═══════════════════════════════════════════════════
+// NEW STUDENT
+// ═══════════════════════════════════════════════════
+function newStudent() {
+  if (!confirm('Начать разбор следующего студента? Данные текущего будут очищены.')) return;
+  // Clear all inputs
+  document.querySelectorAll('input[type=text], input[type=number], textarea, select').forEach(el => {
+    el.value = '';
+    el._userEdited = false;
+  });
+  document.querySelectorAll('.bm-option').forEach(o => o.classList.remove('selected'));
+  document.getElementById('s-bm-type').value = '';
+  manualScores = { comp: null, valid: null, team: null };
+  document.querySelectorAll('.score-q-btn').forEach(b => b.classList.remove('selected'));
+  updateScore();
+  calc();
+  goTo(0);
+  resetTimer();
+  updateMeta();
+  localStorage.removeItem('workshop-state');
+}
+
+// ═══════════════════════════════════════════════════
+// PERSIST
+// ═══════════════════════════════════════════════════
+function save() {
+  const inputs = {};
+  document.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => {
+    if (el.id) inputs[el.id] = el.value;
+  });
+  localStorage.setItem('workshop-state', JSON.stringify({ step: currentStep, inputs, manualScores }));
+}
+
+function load() {
+  const raw = localStorage.getItem('workshop-state');
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    if (data.inputs) {
+      Object.entries(data.inputs).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      });
+    }
+    if (data.manualScores) manualScores = data.manualScores;
+    if (data.step !== undefined) goTo(data.step);
+  } catch(e) {}
+}
+
+// Add save on all inputs
+document.addEventListener('input', () => save());
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+updateProgress();
+updateTimerInfo();
+renderTimer();
+load();
+calc();
+calcPL();
+updateScore();
+updateMeta();
+</script>
+</body>
+</html>
